@@ -44,3 +44,10 @@ Repository layout: place this directory's dts/, reference/, configs/, scripts/
 and NOTES.txt under ido-cm4/. Place .github/workflows/ido-cm4-25.12.yml at the
 repository root. Push branch ido-cm4-25.12 to build. No PAT/secret is required.
 Firmware and logs are uploaded as Actions artifacts; no release is published.
+
+Build result: GitHub Actions run 46277309409 completed successfully.
+The locally delivered firmware corrects supported_devices to the exact DTS
+compatible using fwtool 04cd252e4e9394ffacd51f56f1f124abc534f715. The compressed
+image payload is byte-identical to the successful cloud build. The port source
+now sets SUPPORTED_DEVICES explicitly, so subsequent builds produce that value.
+See build-verification.json and the Chinese usage notes in the firmware bundle.
