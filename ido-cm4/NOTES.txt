@@ -7,7 +7,8 @@ Source: official istoreos/istoreos branch istoreos-25.12, commit
 111a9805445a88833c40d38b628fa0dfd02060c8 (25.12.6, Linux 6.12.112).
 Feeds are recorded during each build. No external prebuilt rootfs is used.
 
-The reference directory contains the original boot DTB and its decompiled DTS.
+The local download bundle includes the original boot DTB and its decompiled DTS;
+these reference backups are not uploaded to the public GitHub branch.
 This original DTS is for Linux 5.10.221 and is a reference only. The new board
 DTS imports mainline RK3568 definitions and retains the working GMAC0 wiring:
 PHY MDIO address 0, GPIO3_A7 active-low reset, 20/100 ms reset timing,

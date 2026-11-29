@@ -1,0 +1,43 @@
+PASS gmac0 phy-mode
+PASS gmac0 clock_in_out
+PASS gmac0 tx_delay
+PASS gmac0 rx_delay
+PASS gmac0 assigned-clocks
+PASS gmac0 assigned-clock-parents
+PASS gmac0 assigned-clock-rates
+PASS gmac0 pinmux bank/pin/function
+PASS PHY reset bank/pin/polarity
+PASS PHY reset timings
+PASS rail vdd_cpu regulator-min-microvolt
+PASS rail vdd_cpu regulator-max-microvolt
+PASS rail vdd_logic regulator-min-microvolt
+PASS rail vdd_logic regulator-max-microvolt
+PASS rail vdd_gpu regulator-min-microvolt
+PASS rail vdd_gpu regulator-max-microvolt
+PASS rail vdd_npu regulator-min-microvolt
+PASS rail vdd_npu regulator-max-microvolt
+PASS rail vdda0v9_image regulator-min-microvolt
+PASS rail vdda0v9_image regulator-max-microvolt
+PASS rail vdda_0v9 regulator-min-microvolt
+PASS rail vdda_0v9 regulator-max-microvolt
+PASS rail vdda0v9_pmu regulator-min-microvolt
+PASS rail vdda0v9_pmu regulator-max-microvolt
+PASS rail vccio_acodec regulator-min-microvolt
+PASS rail vccio_acodec regulator-max-microvolt
+PASS rail vccio_sd regulator-min-microvolt
+PASS rail vccio_sd regulator-max-microvolt
+PASS rail vcc3v3_pmu regulator-min-microvolt
+PASS rail vcc3v3_pmu regulator-max-microvolt
+PASS rail vcca_1v8 regulator-min-microvolt
+PASS rail vcca_1v8 regulator-max-microvolt
+PASS rail vcca1v8_pmu regulator-min-microvolt
+PASS rail vcca1v8_pmu regulator-max-microvolt
+PASS rail vcca1v8_image regulator-min-microvolt
+PASS rail vcca1v8_image regulator-max-microvolt
+PASS rail vcc_1v8 regulator-min-microvolt
+PASS rail vcc_1v8 regulator-max-microvolt
+PASS rail vcc3v3_sys regulator-min-microvolt
+PASS rail vcc3v3_sys regulator-max-microvolt
+PASS rail vcc5v0_sys regulator-min-microvolt
+PASS rail vcc5v0_sys regulator-max-microvolt
+42 hardware-reference comparisons passed

@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: ido-cm4-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   SOURCE_REPO: https://github.com/istoreos/istoreos.git
@@ -74,7 +74,8 @@ jobs:
       - name: Gather firmware, DTB and provenance
         run: |
           mkdir -p artifacts
-          cp openwrt/bin/targets/rockchip/armv8/* artifacts/
+          find openwrt/bin/targets/rockchip/armv8 -maxdepth 1 -type f \
+            -exec cp '{}' artifacts/ \;
           find openwrt/build_dir -type f -name 'image-rk3568-ido-som3568-cm4-nano-b.dtb' \
             -exec cp '{}' artifacts/ido-cm4-compiled.dtb \;
           test -s artifacts/ido-cm4-compiled.dtb
