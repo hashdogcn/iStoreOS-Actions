@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/* IDO-SOM3568 -> CM4 adapter -> Waveshare CM4-NANO-B.
+ * Ethernet wiring and delays copied from the original working DTB.
+ * USB/HDMI paths require physical testing; adapter schematic unavailable.
+ */
+/dts-v1/;
+#include "rk3568-ido-som.dtsi"
+
+/ {
+    model = "IDO-SOM3568 on Waveshare CM4-NANO-B (experimental)";
+    compatible = "industio,ido-som3568-cm4-nano-b", "rockchip,rk3568";
+    aliases {
+        ethernet0 = &gmac0;
+        mmc0 = &sdhci;
+        mmc1 = &sdmmc0;
+    };
+    chosen {
+        stdout-path = "serial2:1500000n8";
+    };
+};
+
+&gmac0 {
+    phy-mode = "rgmii";
+    clock_in_out = "input";
+    assigned-clocks = <&cru SCLK_GMAC0_RX_TX>, <&cru SCLK_GMAC0>;
+    assigned-clock-parents = <&cru SCLK_GMAC0_RGMII_SPEED>, <&cru CLK_MAC0_2TOP>;
+    assigned-clock-rates = <0>, <125000000>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&gmac0_miim &gmac0_tx_bus2 &gmac0_rx_bus2
+                 &gmac0_rgmii_clk &gmac0_rgmii_bus>;
+    tx_delay = <0x2e>;
+    rx_delay = <0x2a>;
+    phy-handle = <&rgmii_phy0>;
+    phy-supply = <&vcc3v3_sys>;
+    status = "okay";
+};
+
+&mdio0 {
+    rgmii_phy0: ethernet-phy@0 {
+        compatible = "ethernet-phy-ieee802.3-c22";
+        reg = <0>;
+        /* Legacy snps reset GPIO migrated to the mainline PHY binding. */
+        reset-gpios = <&gpio3 RK_PA7 GPIO_ACTIVE_LOW>;
+        reset-assert-us = <20000>;
+        reset-deassert-us = <100000>;
+    };
+};
+
+/* Both USB2 host controllers are enabled until the adapter routing is known.
+ * No carrier GPIO supply switch is guessed. The physical port is USB2 only.
+ */
+&usb2phy1 { status = "okay"; };
+&usb2phy1_host { status = "okay"; };
+&usb2phy1_otg { status = "okay"; };
+&usb_host0_ehci { status = "okay"; };
+&usb_host0_ohci { status = "okay"; };
+&usb_host1_ehci { status = "okay"; };
+&usb_host1_ohci { status = "okay"; };
+
+/* The CM4 connector routes HDMI0. No Raspberry Pi overlay is used. */
+&hdmi {
+    avdd-0v9-supply = <&vdda0v9_image>;
+    avdd-1v8-supply = <&vcca1v8_image>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&hdmitx_scl &hdmitx_sda>;
+    status = "okay";
+};
+&hdmi_in {
+    hdmi_in_vp0: endpoint {
+        remote-endpoint = <&vp0_out_hdmi>;
+    };
+};
+&vp0 {
+    /delete-property/ #address-cells;
+    /delete-property/ #size-cells;
+    vp0_out_hdmi: endpoint {
+        remote-endpoint = <&hdmi_in_vp0>;
+    };
+};
+&vop { status = "okay"; };
+&vop_mmu { status = "okay"; };
+&uart2 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart2m0_xfer>;
+    status = "okay";
+};

@@ -1,0 +1,42 @@
+IDO-SOM3568 -> CM4 adapter -> Waveshare CM4-NANO-B
+
+Status: experimental source port; not tested by booting a new firmware.
+Priority: Ethernet. Other requested interfaces: USB2 and HDMI console.
+
+Source: official istoreos/istoreos branch istoreos-25.12, commit
+111a9805445a88833c40d38b628fa0dfd02060c8 (25.12.6, Linux 6.12.112).
+Feeds are recorded during each build. No external prebuilt rootfs is used.
+
+The reference directory contains the original boot DTB and its decompiled DTS.
+This original DTS is for Linux 5.10.221 and is a reference only. The new board
+DTS imports mainline RK3568 definitions and retains the working GMAC0 wiring:
+PHY MDIO address 0, GPIO3_A7 active-low reset, 20/100 ms reset timing,
+RGMII input clock, TX delay 0x2e, RX delay 0x2a, original I/O domain voltages.
+The old vendor reset binding is migrated to the mainline Ethernet PHY binding.
+
+Power rails and RK809/SYR827 PMIC definitions follow the original core-board
+reference. The carrier supplies 5 V; NAS-only 12 V, SATA, PCIe, fan and LED GPIO
+controls are omitted. Essential SoC, thermal and eMMC support is retained.
+
+The adapter schematic is unavailable. USB host controller paths and HDMI
+electrical routing are not yet physically verified. No carrier control GPIO
+is invented. The original running system enumerated an RTL8723DU USB adapter.
+Do not interpret that as proof that the carrier's external USB connector works.
+
+Networking: one LAN interface on eth0, DHCP client, DHCP server disabled.
+192.168.3.39 was the source device's management address, not a baked-in static
+address. Root credentials from the SSH session are not stored in this project.
+Firmware login follows upstream defaults and should be configured on first use.
+
+Bootloader: generated whole-disk images use the official EasePi RK3568 RK809
+reference U-Boot/DDR loader. That loader is NOT validated on the IDO module.
+Do not write the whole image to eMMC or run sysupgrade solely because it built.
+The existing loader must be backed up and the new boot path reviewed before
+any flash. This workflow builds artifacts only; it never connects to or flashes
+the running device. Crossing 22.03 -> 25.12 also changes opkg to apk; installed
+packages should not be blindly retained.
+
+Repository layout: place this directory's dts/, reference/, configs/, scripts/
+and NOTES.txt under ido-cm4/. Place .github/workflows/ido-cm4-25.12.yml at the
+repository root. Push branch ido-cm4-25.12 to build. No PAT/secret is required.
+Firmware and logs are uploaded as Actions artifacts; no release is published.
