@@ -6,6 +6,9 @@ Priority: Ethernet. Other requested interfaces: USB2 and HDMI console.
 Source: official istoreos/istoreos branch istoreos-25.12, commit
 111a9805445a88833c40d38b628fa0dfd02060c8 (25.12.6, Linux 6.12.112).
 Feeds are recorded during each build. No external prebuilt rootfs is used.
+The official linkease/nas-packages and nas-packages-luci feeds provide the
+iStore homepage. An unused luci-app-weechat feed symlink is excluded to avoid
+an upstream Kconfig dependency cycle observed during the initial cloud build.
 
 The local download bundle includes the original boot DTB and its decompiled DTS;
 these reference backups are not uploaded to the public GitHub branch.

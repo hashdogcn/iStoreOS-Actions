@@ -6,6 +6,9 @@ import sys
 
 assets = Path(__file__).resolve().parent.parent
 source = Path(sys.argv[1]).resolve()
+with (source / 'feeds.conf.default').open('a') as feed_file:
+    feed_file.write('\nsrc-git nas https://github.com/linkease/nas-packages.git;master\n')
+    feed_file.write('src-git nas_luci https://github.com/linkease/nas-packages-luci.git;main\n')
 images = source / 'target/linux/rockchip/image'
 device = 'industio_ido-cm4-nano-b'
 target = images / 'legacy.mk'

@@ -55,6 +55,9 @@ jobs:
           set -o pipefail
           ./scripts/feeds update -a 2>&1 | tee ../feeds-update.log
           ./scripts/feeds install -a 2>&1 | tee ../feeds-install.log
+          # This unused upstream app currently introduces a Kconfig self-cycle.
+          rm -f package/feeds/luci/luci-app-weechat
+          rm -rf tmp
           make defconfig 2>&1 | tee ../defconfig.log
           grep -qx 'CONFIG_TARGET_rockchip_armv8_DEVICE_industio_ido-cm4-nano-b=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
@@ -100,4 +103,6 @@ jobs:
             resolved.config
             feeds-revisions.conf
             openwrt/logs/
+            openwrt/.config
+          include-hidden-files: true
           retention-days: 7
