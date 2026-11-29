@@ -25,6 +25,7 @@ $(call Device/Legacy,$(1))
   SOC := rk3568
   DEVICE_VENDOR := Industio
   DEVICE_MODEL := IDO-SOM3568 CM4-NANO-B (experimental)
+  SUPPORTED_DEVICES := industio,ido-som3568-cm4-nano-b
   DEVICE_DTS := rk3568/rk3568-ido-som3568-cm4-nano-b
   UBOOT_DEVICE_NAME := easepi-rk3568-rk809
   BOOT_SCRIPT := ido-cm4
