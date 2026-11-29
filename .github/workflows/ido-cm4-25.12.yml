@@ -61,6 +61,14 @@ jobs:
           # Feed indexing can rewrite .config before optional packages exist.
           cp ../ido-cm4/configs/ido-cm4.config .config
           make defconfig 2>&1 | tee ../defconfig.log
+          grep -nE 'luci-app-store|luci-app-quickstart|PACKAGE_luci=' .config || true
+          grep -nE 'Package: luci-app-(store|quickstart)' tmp/.packageinfo || true
+          sed -n '/^config PACKAGE_luci-app-store$/,+25p' tmp/.config-package.in
+          sed -n '/^config PACKAGE_luci-app-quickstart$/,+25p' tmp/.config-package.in
+          make -s -C package/feeds/store/luci-app-store TOPDIR="$PWD" DUMP=1 \
+            dumpinfo > ../store-dump.log 2>&1 || true
+          make -s -C package/feeds/nas_luci/luci-app-quickstart TOPDIR="$PWD" DUMP=1 \
+            dumpinfo > ../quickstart-dump.log 2>&1 || true
           grep -qx 'CONFIG_TARGET_rockchip_armv8_DEVICE_industio_ido-cm4-nano-b=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-quickstart=y' .config
@@ -106,5 +114,7 @@ jobs:
             feeds-revisions.conf
             openwrt/logs/
             openwrt/.config
+            openwrt/tmp/.packageinfo
+            openwrt/tmp/.config-package.in
           include-hidden-files: true
           retention-days: 7
