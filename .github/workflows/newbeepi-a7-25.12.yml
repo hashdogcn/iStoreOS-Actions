@@ -1,4 +1,4 @@
-name: Build RK3576 NewBeePi A7 iStoreOS 25.12
+name: Build NewBeePi A7 iStoreOS 25.12 (Armbian PHY fix)
 
 on:
   workflow_dispatch:
@@ -65,7 +65,7 @@ jobs:
           grep -qx 'CONFIG_TARGET_rockchip_armv8_DEVICE_rockchip_rk3576-newbeepi-a7=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-quickstart=y' .config
-          for pkg in kmod-gpio-pwm kmod-hwmon-pwmfan kmod-aic8800s kmod-nvme kmod-rknpu kmod-rk_vcodec; do
+          for pkg in kmod-phy-motorcomm kmod-gpio-pwm kmod-hwmon-pwmfan kmod-aic8800s kmod-nvme kmod-rknpu kmod-rk_vcodec; do
             grep -qx "CONFIG_PACKAGE_${pkg}=y" .config
           done
           ./scripts/diffconfig.sh > ../resolved.config
@@ -89,6 +89,18 @@ jobs:
             -exec cp '{}' artifacts/newbeepi-a7-compiled.dtb \;
           test -s artifacts/newbeepi-a7-compiled.dtb
           test "$(fdtget -t s artifacts/newbeepi-a7-compiled.dtb / compatible)" = "rockchip,rk3576-newbeepi-a7 rockchip,rk3576"
+          kernel_config=$(find openwrt/build_dir/target-*/linux-rockchip_armv8/linux-6.12.*/ -maxdepth 1 -name .config -print -quit)
+          grep -Ex 'CONFIG_MOTORCOMM_PHY=[ym]' "$kernel_config" > artifacts/phy-driver-config.txt
+          linux_dir=$(dirname "$kernel_config")
+          grep -q 'yt8521_apply_dt_leds' "$linux_dir/drivers/net/phy/motorcomm.c"
+          strings "$linux_dir/drivers/net/phy/motorcomm.o" > motorcomm-strings.log
+          grep -F 'motorcomm,led-blink-cfg' motorcomm-strings.log
+          grep -F 'rx-internal-delay-ps' motorcomm-strings.log
+          for addr in 2a220000 2a230000; do
+            phy="/soc/ethernet@$addr/mdio/ethernet-phy@0"
+            test "$(fdtget -t u artifacts/newbeepi-a7-compiled.dtb "$phy" rx-internal-delay-ps)" = 1900
+            test "$(fdtget -t x artifacts/newbeepi-a7-compiled.dtb "$phy" motorcomm,led0-cfg)" = 1660
+          done
           dtc -I dtb -O dts artifacts/newbeepi-a7-compiled.dtb > artifacts/newbeepi-a7-compiled.dts
           cp newbeepi-a7/NOTES.txt resolved.config feeds-revisions.conf artifacts/
           printf '%s\n' "$SOURCE_REPO" "$SOURCE_REV" > artifacts/source-revision.txt
@@ -97,7 +109,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: newbeepi-a7-istoreos-25.12-experimental-${{ github.run_number }}
+          name: newbeepi-a7-istoreos-25.12-ethfix-${{ github.run_number }}
           path: artifacts/
           retention-days: 14
           if-no-files-found: error

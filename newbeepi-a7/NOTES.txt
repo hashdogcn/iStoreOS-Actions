@@ -1,7 +1,8 @@
-NewBeePi A7 (RK3576) 实验固件
-仅用于此板。首次上电请使用备用 TF 卡测试，保留现有可启动介质。
-内核采用 iStoreOS 25.12.6 的 Linux 6.12.112 和官方 RK3576 补丁。DDR 引导和 U-Boot 采用 iStoreOS generic-rk3576，未在本板验证。
-LAN 为 eth0，WAN 为 eth1（DHCP）。物理网口与丝印的对应关系待实测。调试串口 UART0，1500000 8N1。
-供电、GPIO、多路复用、双网口时序和存储配置移植自用户提供的 Linux 6.18 DTS。选用板级原设置中的 UFS 禁用、USB0 Host、USB1 禁用及两路 PCIe。
-原附件引用的 rk3576-newbeepi-npu.dtsi 未提供，NPU 和视频解码采用 iStoreOS 自带 RK3576 定义。Wi-Fi 使用 iStoreOS 的 AIC8800 SDIO 驱动，蓝牙芯片初始化、射频和加速功能需实机验证。
-风扇控制保留 GPIO4_C7、60000 ns 周期、原始占空比表和 40/60°C 温控点，使用 Linux 6.12 的 gpio-pwm 驱动输出。请在负载测试前确认风扇实际转动。
+NewBeePi A7 (RK3576) | iStoreOS 25.12.6 | Linux 6.12.112 | Armbian Ethernet fix v2
+以 A7 Armbian 6.1.115 启动分区中的 rk3576-newbeepi-a7.dtb 为板级参照，在 iStoreOS 6.12 设备树上移植。SoC、外设驱动和资源描述沿用兼容该内核的绑定。
+参考 A7 DTB SHA-256: efc97b16de42b59eebaaac331bc48c694fcfd0bf2bef301281a55f9ac06398d1
+修复包 SHA-256: e58e9da5b14420605cf5345311b43d0fb53bad658dba5e1ea71be9cec0751eaf
+双网口使用 C22 MDIO 识别实际 PHY。使用 Linux 6.12 原生 Motorcomm YT8521 驱动（ID 0x0000011a）。设置 PHY RX=1900 ps，TX=0 ps；保留 A7 GMAC 发送延迟 0x1b/0x1a 和各自复位引脚。驱动在 YT8521 初始化时读取 A7 的五项 LED 寄存器值，普通休眠恢复时重施时序与灯配置。
+风扇依镜像使用 GPIO4_C7、60000 ns 周期、五档 0/64/128/192/255、小核 40/60°C 温控点，采用 6.12 GPIO PWM。恢复镜像的 PCIe 3.3V 开机供电及常供电，SD/eMMC 均以 200 MHz 为上限。
+LAN eth0，默认 192.168.100.1；WAN eth1，DHCP。网口与丝印对应、灯色和链路需实机验证。使用备用 TF 卡试启动，保留现有 eMMC。镜像内含 iStoreOS 的 generic-rk3576 引导与 DDR 初始化。
+上板检查：cat /sys/class/net/eth*/phydev/phy_id，readlink -f /sys/class/net/eth*/phydev/driver，ethtool eth0，ip -s link show eth0。逐口插线测试，确认与本口对端通信时 RX/TX 均增长。

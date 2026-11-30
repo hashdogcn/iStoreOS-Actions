@@ -8,6 +8,7 @@ root = Path(sys.argv[1]).resolve()
 target = root / "target/linux/rockchip"
 board_dts = "rk3576-newbeepi-a7.dts"
 shutil.copyfile(port / board_dts, target / "dts/rk3576" / board_dts)
+shutil.copyfile(port / "991-net-phy-yt8521-board-leds.patch", target / "patches-6.12" / "991-net-phy-yt8521-board-leds.patch")
 with (target / "image/legacy.mk").open("a") as makefile:
     makefile.write("""
 define Device/rockchip_rk3576-newbeepi-a7

@@ -54,47 +54,12 @@
 		status = "okay";
 		compatible = "pwm-fan";
 		#cooling-cells = <2>;
-		cooling-levels = <0 100 125 150 200 255>;
+		cooling-levels = <0 64 128 192 255>;
 		pwms = <&fan_pwm 0 60000 0>;
 	};
 
-	/*
-	 * 6.18 上游标准：温控走 thermal-zones cooling-maps（pwm-fan 驱动不解析
-	 * vendor 的 rockchip,temp-trips），风扇作为 CPU/GPU 冷却设备。
-	 * 起转/目标温度对齐 vendor：40°C 起扇、60°C 全速。
-	 * 注意：一张 cooling-map 只吃一个 trip（thermal_of.c:286
-	 * of_parse_phandle(child, "trip", 0)），一个 trip 必须单开一张 map，
-	 * dtsi 已占用 map0，本板从 map1 起编号。
-	 */
+	/* A7 vendor fan maps use the little CPU cluster sensor. */
 	thermal-zones {
-		bigcore-thermal {
-			trips {
-				bigcore_fan_low: bigcore-fan-low {
-					temperature = <40000>;
-					hysteresis = <2000>;
-					type = "active";
-				};
-
-				bigcore_fan_high: bigcore-fan-high {
-					temperature = <60000>;
-					hysteresis = <2000>;
-					type = "active";
-				};
-			};
-
-			cooling-maps {
-				map1 {
-					trip = <&bigcore_fan_low>;
-					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-
-				map2 {
-					trip = <&bigcore_fan_high>;
-					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
 		littlecore-thermal {
 			sustainable-power = <5000>; /* milliwatts */
 
@@ -116,39 +81,13 @@
 				map1 {
 					trip = <&littlecore_fan_low>;
 					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+					contribution = <8192>;
 				};
 
 				map2 {
 					trip = <&littlecore_fan_high>;
 					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpu-thermal {
-			trips {
-				gpu_fan_low: gpu-fan-low {
-					temperature = <40000>;
-					hysteresis = <2000>;
-					type = "active";
-				};
-
-				gpu_fan_high: gpu-fan-high {
-					temperature = <60000>;
-					hysteresis = <2000>;
-					type = "active";
-				};
-			};
-
-			cooling-maps {
-				map1 {
-					trip = <&gpu_fan_low>;
-					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-
-				map2 {
-					trip = <&gpu_fan_high>;
-					cooling-device = <&fan0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+					contribution = <8192>;
 				};
 			};
 		};
@@ -264,6 +203,8 @@
 	vcc3v3_pcie: regulator-vcc3v3-pcie {
 		compatible = "regulator-fixed";
 		regulator-name = "vcc3v3_pcie";
+		regulator-boot-on;
+		regulator-always-on;
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
 		enable-active-high;
@@ -818,6 +759,13 @@
 
 &mdio0 {
 	rgmii_phy0: ethernet-phy@0 {
+		rx-internal-delay-ps = <1900>;
+		tx-internal-delay-ps = <0>;
+		motorcomm,led-general-cfg = <0xe000>;
+		motorcomm,led0-cfg = <0x1660>;
+		motorcomm,led1-cfg = <0x1060>;
+		motorcomm,led2-cfg = <0x1660>;
+		motorcomm,led-blink-cfg = <0x6>;
 		reset-gpios = <&gpio0 RK_PC2 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <20000>;
 		reset-deassert-us = <100000>;
@@ -832,6 +780,13 @@
 
 &mdio1 {
 	rgmii_phy1: ethernet-phy@0 {
+		rx-internal-delay-ps = <1900>;
+		tx-internal-delay-ps = <0>;
+		motorcomm,led-general-cfg = <0xe000>;
+		motorcomm,led0-cfg = <0x1660>;
+		motorcomm,led1-cfg = <0x1060>;
+		motorcomm,led2-cfg = <0x1660>;
+		motorcomm,led-blink-cfg = <0x6>;
 		reset-gpios = <&gpio0 RK_PC5 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <20000>;
 		reset-deassert-us = <100000>;
@@ -945,6 +900,7 @@
 };
 
 &sdhci {
+	max-frequency = <200000000>;
 	bus-width = <8>;
 	no-sdio;
 	no-sd;
@@ -957,8 +913,7 @@
 
 &sdmmc {
 	max-frequency = <200000000>;
-	/* 6.18 上游标准：dtsi 默认 5 组含 sdmmc0_pwren（gpio0 RK_PB6，TF 卡电源使能），
-	 * rock-4d/fnos 均继承该写法；vendor 4 组写法会丢掉电源使能导致卡不识别 */
+	/* Retain all five TF pin groups present in the A7 Armbian image. */
 	pinctrl-0 = <&sdmmc0_clk &sdmmc0_cmd &sdmmc0_det &sdmmc0_bus4 &sdmmc0_pwren>;
 	pinctrl-names = "default";
 	no-sdio;
@@ -1077,7 +1032,7 @@
 };
 
 &usb_drd1_dwc3 {
-	dr_mode = "host";
+	dr_mode = "otg";
 	status = "disabled";
 };
 
