@@ -1,0 +1,7 @@
+NewBeePi A7 (RK3576) 实验固件
+仅用于此板。首次上电请使用备用 TF 卡测试，保留现有可启动介质。
+内核采用 iStoreOS 25.12.6 的 Linux 6.12.112 和官方 RK3576 补丁。DDR 引导和 U-Boot 采用 iStoreOS generic-rk3576，未在本板验证。
+LAN 为 eth0，WAN 为 eth1（DHCP）。物理网口与丝印的对应关系待实测。调试串口 UART0，1500000 8N1。
+供电、GPIO、多路复用、双网口时序和存储配置移植自用户提供的 Linux 6.18 DTS。选用板级原设置中的 UFS 禁用、USB0 Host、USB1 禁用及两路 PCIe。
+原附件引用的 rk3576-newbeepi-npu.dtsi 未提供，NPU 和视频解码采用 iStoreOS 自带 RK3576 定义。Wi-Fi 使用 iStoreOS 的 AIC8800 SDIO 驱动，蓝牙芯片初始化、射频和加速功能需实机验证。
+风扇控制保留 GPIO4_C7、60000 ns 周期、原始占空比表和 40/60°C 温控点，使用 Linux 6.12 的 gpio-pwm 驱动输出。请在负载测试前确认风扇实际转动。
